@@ -1,0 +1,268 @@
+[
+  {
+    "action": "stage-cargo-circular",
+    "data": {
+      "packet": "precedent-demo-circular",
+      "source": "North pier reefer net-weight circular",
+      "entries": [
+        {
+          "id": "demo-reefer-mt-net",
+          "alias": "MT",
+          "dimension": "weight",
+          "basis": "net",
+          "equipment": ["reefer"],
+          "factor": "1000",
+          "maximum": "30000",
+          "line_kind": "manifest",
+          "citation": "North pier notation circular"
+        },
+        {
+          "id": "demo-gp40-mt-net",
+          "alias": "MT",
+          "dimension": "weight",
+          "basis": "net",
+          "equipment": ["gp40"],
+          "factor": "1000",
+          "maximum": "30000",
+          "line_kind": "manifest",
+          "citation": "North pier notation circular"
+        }
+      ]
+    },
+    "expect": {"packet": "precedent-demo-circular", "accepted": 2, "rejected": 0}
+  },
+  {
+    "action": "publish-cargo-circular",
+    "data": {"packet": "precedent-demo-circular", "expected_version": 0},
+    "expect": {"version": 1}
+  },
+  {
+    "action": "interpret-cargo-quantity",
+    "data": {
+      "quantity": "2.5 MT",
+      "decimal_mark": ".",
+      "dimension": "weight",
+      "basis": "net",
+      "equipment": "reefer"
+    },
+    "expect": {
+      "outcome": "declaration_unit_verified",
+      "match_ids": ["demo-reefer-mt-net"],
+      "precedents": []
+    }
+  },
+  {
+    "action": "capture-declaration-query",
+    "data": {
+      "case": "demo-case-once",
+      "query": {
+        "quantity": "2.5 MT",
+        "decimal_mark": ".",
+        "dimension": "weight",
+        "basis": "net",
+        "equipment": "reefer"
+      }
+    },
+    "expect": {"case": "demo-case-once", "created": true}
+  },
+  {
+    "action": "review-observation",
+    "data": {
+      "case": "demo-case-once",
+      "operator": "reefer-reviewer",
+      "note": "Signed on first review",
+      "verdict": "confirmed",
+      "expected_version": 1,
+      "expected_incident_sequence": 0
+    },
+    "expect": {"verdict": "confirmed", "ordinal": 1}
+  },
+  {
+    "action": "capture-declaration-query",
+    "data": {
+      "case": "demo-case-changed",
+      "query": {
+        "quantity": "2.5 MT",
+        "decimal_mark": ".",
+        "dimension": "weight",
+        "basis": "net",
+        "equipment": "reefer"
+      }
+    },
+    "expect": {"case": "demo-case-changed", "created": true}
+  },
+  {
+    "action": "review-observation",
+    "data": {
+      "case": "demo-case-changed",
+      "operator": "reefer-reviewer",
+      "note": "Over-limit suspicion; request supplementary weighbridge evidence",
+      "verdict": "needs_revision",
+      "expected_version": 1,
+      "expected_incident_sequence": 0
+    },
+    "expect": {"verdict": "needs_revision", "ordinal": 1}
+  },
+  {
+    "action": "review-observation",
+    "data": {
+      "case": "demo-case-changed",
+      "operator": "reefer-reviewer",
+      "note": "Supplementary evidence admitted; sign after correction",
+      "verdict": "confirmed",
+      "expected_version": 1,
+      "expected_incident_sequence": 0
+    },
+    "expect": {"verdict": "confirmed", "ordinal": 2}
+  },
+  {
+    "action": "preview-precedents",
+    "data": {
+      "quantity": "2.5 MT",
+      "decimal_mark": ".",
+      "dimension": "weight",
+      "basis": "net",
+      "equipment": "reefer"
+    },
+    "expect": {
+      "total_matches": 2,
+      "counts": {
+        "signed": 2,
+        "usable": 2,
+        "warning_only": 0,
+        "changed": 1,
+        "changed_usable": 1,
+        "changed_warning_only": 0,
+        "deactivated": 0,
+        "rule_updated": 0,
+        "withheld": 0
+      }
+    }
+  },
+  {
+    "action": "recommend-precedents",
+    "data": {
+      "order": "demo-review-order-001",
+      "operator": "reefer-reviewer",
+      "query": {
+        "quantity": "2.5 MT",
+        "decimal_mark": ".",
+        "dimension": "weight",
+        "basis": "net",
+        "equipment": "reefer"
+      }
+    },
+    "expect": {
+      "order": "demo-review-order-001",
+      "revision": 1,
+      "created": true,
+      "total_matches": 2
+    }
+  },
+  {
+    "action": "recommend-precedents",
+    "data": {
+      "order": "demo-review-order-001",
+      "query": {
+        "quantity": "2.5 MT",
+        "decimal_mark": ".",
+        "dimension": "weight",
+        "basis": "net",
+        "equipment": "reefer"
+      }
+    },
+    "expect": {
+      "order": "demo-review-order-001",
+      "revision": 1,
+      "created": false,
+      "idempotent": true
+    }
+  },
+  {
+    "action": "get-precedent-recommendation",
+    "data": {"order": "demo-review-order-001"},
+    "expect": {"revision": 1, "stale": false, "state": "active"}
+  },
+  {
+    "action": "stage-cargo-circular",
+    "data": {
+      "packet": "retire-reefer-mass",
+      "source": "Circular update withdrawing the MT net rule",
+      "entries": [{"id": "demo-reefer-mt-net", "op": "withdraw"}]
+    },
+    "expect": {"packet": "retire-reefer-mass", "accepted": 1, "rejected": 0}
+  },
+  {
+    "action": "publish-cargo-circular",
+    "data": {"packet": "retire-reefer-mass", "expected_version": 1},
+    "expect": {"version": 2}
+  },
+  {
+    "action": "get-precedent-recommendation",
+    "data": {"order": "demo-review-order-001"},
+    "expect": {"revision": 1, "stale": true, "rule_version": 1, "current_rule_version": 2}
+  },
+  {
+    "action": "recommend-precedents",
+    "data": {
+      "order": "demo-review-order-001",
+      "query": {
+        "quantity": "2.5 MT",
+        "decimal_mark": ".",
+        "dimension": "weight",
+        "basis": "net",
+        "equipment": "reefer"
+      }
+    },
+    "expect": {
+      "revision": 2,
+      "created": true,
+      "rule_version": 2,
+      "counts": {
+        "signed": 2,
+        "usable": 0,
+        "warning_only": 2,
+        "changed": 1,
+        "changed_usable": 0,
+        "changed_warning_only": 1,
+        "deactivated": 2,
+        "rule_updated": 0,
+        "withheld": 0
+      }
+    }
+  },
+  {
+    "action": "get-precedent-recommendation",
+    "data": {"order": "demo-review-order-001", "revision": 1},
+    "expect": {
+      "revision": 1,
+      "rule_version": 1,
+      "counts": {
+        "signed": 2,
+        "usable": 2,
+        "warning_only": 0,
+        "changed": 1,
+        "changed_usable": 1,
+        "changed_warning_only": 0,
+        "deactivated": 0,
+        "rule_updated": 0,
+        "withheld": 0
+      }
+    }
+  },
+  {
+    "action": "capture-declaration-query",
+    "data": {
+      "case": "demo-case-once",
+      "query": {
+        "quantity": "2.5 MT",
+        "decimal_mark": ".",
+        "dimension": "weight",
+        "basis": "net",
+        "equipment": "reefer"
+      }
+    },
+    "expect": {"case": "demo-case-once", "created": false, "version": 1,
+               "outcome": "declaration_unit_verified"}
+  }
+]

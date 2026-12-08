@@ -92,3 +92,71 @@ Content-Type: application/json
   "basis": "net",
   "equipment": "reefer"
 }
+
+###
+
+# 5. Normal query entry now embeds matched signed precedents.
+# Expected HTTP 200: result.precedents[] with disposition usable/warning_only.
+POST {{base}}/v1/actions/interpret-cargo-quantity
+Content-Type: application/json
+
+{
+  "quantity": "2.5 MT",
+  "decimal_mark": ".",
+  "dimension": "weight",
+  "basis": "net",
+  "equipment": "reefer"
+}
+
+###
+
+# 6. Read-only precedent preview (same box type / abbreviation / basis).
+POST {{base}}/v1/actions/preview-precedents
+Content-Type: application/json
+
+{
+  "quantity": "2.5 MT",
+  "decimal_mark": ".",
+  "dimension": "weight",
+  "basis": "net",
+  "equipment": "reefer"
+}
+
+###
+
+# 7. Issue the recommendation for a review order (idempotent on retry).
+POST {{base}}/v1/actions/recommend-precedents
+Content-Type: application/json
+
+{
+  "order": "review-order-2026-1208-001",
+  "operator": "desk-lead",
+  "query": {
+    "quantity": "2.5 MT",
+    "decimal_mark": ".",
+    "dimension": "weight",
+    "basis": "net",
+    "equipment": "reefer"
+  }
+}
+
+###
+
+# 8. Read back the issued recommendation by order number.
+POST {{base}}/v1/actions/get-precedent-recommendation
+Content-Type: application/json
+
+{
+  "order": "review-order-2026-1208-001"
+}
+
+###
+
+# 9. Read a specific generation after a publication rule update.
+POST {{base}}/v1/actions/get-precedent-recommendation
+Content-Type: application/json
+
+{
+  "order": "review-order-2026-1208-001",
+  "revision": 1
+}

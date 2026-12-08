@@ -9,13 +9,15 @@ python3 --version
 python3 -m unittest
 python3 -m service actions
 python3 -m service --db state/demo.sqlite3 demo
+python3 -m service demo --scenario fixtures/precedent-demo.json
 python3 -m service --db state/demo.sqlite3 audit
 python3 -m service --db state/demo.sqlite3 snapshot state/demo-backup.sqlite3
 python3 -m service inspect-snapshot state/demo-backup.sqlite3
 python3 -m service --db state/live.sqlite3 serve
+python3 scripts/benchmark_precedents.py
 ```
 
-使用 Python 3.11.2。已有 pytest 的环境也可以运行 `pytest -q`。`demo` 读取 `fixtures/demo.json` 并校验每一步的响应。首次演示使用新的 SQLite 路径，下一次完整演示可换一个路径。每个业务动作都是 CLI 子命令，可用 `--input` 接收 JSON 文件或标准输入。`snapshot` 如遇同名目标会返回结构化冲突，`inspect-snapshot --sha256` 可核对预期摘要。
+使用 Python 3.11.2。已有 pytest 的环境也可以运行 `pytest -q`。`demo` 读取 `fixtures/demo.json` 并校验每一步的响应；`demo --scenario fixtures/precedent-demo.json` 演示超限冷藏净重复核的先例建议全流程（一次签成、改判后签成、证据停用降级、同单重试幂等、规则更新后重新签发与旧版本回读）。首次演示使用新的 SQLite 路径，下一次完整演示可换一个路径。每个业务动作都是 CLI 子命令，可用 `--input` 接收 JSON 文件或标准输入。`snapshot` 如遇同名目标会返回结构化冲突，`inspect-snapshot --sha256` 可核对预期摘要。`scripts/benchmark_precedents.py` 播种 800 笔已签案例并测量 32 并发回读的 P95（阈值 150 ms）。
 
 ## 容器运行
 
@@ -47,9 +49,12 @@ service/             业务服务包
     postings.py        Build structured posting keys incrementally from admitted evidence mutations.
     semantics.py       Interpret cargo line quantities by equipment, dimensions and unit regulation.
     withdrawals.py     Maintain corrective incident overlays separately from immutable releases.
+    precedents.py      Match signed cases by box type/alias/basis, label changed rulings and issue
+                       idempotent, versioned precedent recommendations for review orders.
     workflow.py        Wire publication, operator review and online evidence retrieval.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
-fixtures/            演示步骤及可复用业务示例输入
+fixtures/            演示步骤及可复用业务示例输入（含 precedent-demo.json 先例流程）
+scripts/             规模与性能基准（benchmark_precedents.py：800 案例 / 32 并发 P95）
 docs/                API、运维与业务操作步骤
 examples/            可执行的 HTTP 请求样例
 Dockerfile           Python 3.11.2 slim 镜像构建
